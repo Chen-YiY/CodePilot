@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { List, Typography, Button, Popconfirm, Input, Modal } from 'antd';
+import { Typography, Button, Popconfirm, Input, Modal } from 'antd';
 import { PlusOutlined, DeleteOutlined, SendOutlined } from '@ant-design/icons';
 import { useSnippetStore } from '../store';
 import { useTerminalStore } from '../../terminal/store';
@@ -24,24 +24,25 @@ export function SnippetList() {
         <Typography.Text strong className="text-xs">代码片段</Typography.Text>
         <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => setEditModal({ open: true, title: '', content: '' })} />
       </div>
-      <List
-        size="small"
-        dataSource={snippets}
-        renderItem={(item) => (
-          <List.Item
-            className="!px-3 !py-1 cursor-pointer group"
-            actions={[
-              <Button key="send" type="text" size="small" icon={<SendOutlined />} onClick={() => insertSnippet(item.content)} />,
-              <Popconfirm key="del" title="确认删除?" onConfirm={() => deleteSnippet(item.id)}>
-                <Button type="text" size="small" icon={<DeleteOutlined />} danger className="!hidden group-hover:!inline-flex" />
-              </Popconfirm>,
-            ]}
-          >
-            <List.Item.Meta title={<Typography.Text className="!text-xs">{item.title}</Typography.Text>} />
-          </List.Item>
+      <div className="flex flex-col">
+        {snippets.length === 0 && (
+          <div className="px-3 py-2 text-gray-400 text-xs text-center">暂无片段</div>
         )}
-        locale={{ emptyText: '暂无片段' }}
-      />
+        {snippets.map((item) => (
+          <div
+            key={item.id}
+            className="flex items-center justify-between px-3 py-1 cursor-pointer group hover:bg-gray-50 dark:hover:bg-gray-800"
+          >
+            <Typography.Text className="!text-xs truncate flex-1">{item.title}</Typography.Text>
+            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <Button type="text" size="small" icon={<SendOutlined />} onClick={() => insertSnippet(item.content)} />
+              <Popconfirm title="确认删除?" onConfirm={() => deleteSnippet(item.id)}>
+                <Button type="text" size="small" icon={<DeleteOutlined />} danger />
+              </Popconfirm>
+            </div>
+          </div>
+        ))}
+      </div>
       <Modal
         title="新建片段"
         open={editModal.open}

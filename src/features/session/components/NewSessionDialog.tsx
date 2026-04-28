@@ -24,7 +24,7 @@ export function NewSessionDialog({ open, onClose, onCreate }: NewSessionDialogPr
   };
 
   return (
-    <Modal title="新建会话" open={open} onOk={handleOk} onCancel={() => { form.resetFields(); onClose(); }} confirmLoading={loading} okText="创建" destroyOnClose>
+    <Modal title="新建会话" open={open} onOk={handleOk} onCancel={() => { form.resetFields(); onClose(); }} confirmLoading={loading} okText="创建" destroyOnHidden>
       <Form form={form} layout="vertical" className="mt-4">
         <Form.Item name="title" label="会话名称" rules={[{ required: true, message: '请输入名称' }]}>
           <Input placeholder="My Claude Session" autoFocus />
