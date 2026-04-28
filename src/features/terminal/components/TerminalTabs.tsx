@@ -1,4 +1,4 @@
-import { Tabs, Button, Popconfirm } from 'antd';
+import { Button, Popconfirm } from 'antd';
 import { PlusOutlined, CloseOutlined, HolderOutlined } from '@ant-design/icons';
 import {
   DndContext,

@@ -47,7 +47,7 @@ export function usePty({ sessionId, containerRef, cwd, shell, cliArgs, onReady }
     const shellCmd = shell || 'powershell.exe';
     const pty = spawn(shellCmd, [], { cols: term.cols, rows: term.rows, cwd: cwd || undefined });
     ptyRef.current = pty;
-    pty.onData((data: string) => term.write(data));
+    pty.onData((data: Uint8Array) => term.write(new TextDecoder().decode(data)));
     term.onData((data: string) => pty.write(data));
 
     registerTerminal(sessionId, {
