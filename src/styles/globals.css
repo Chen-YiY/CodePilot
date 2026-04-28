@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Ant Design + xterm.js global overrides */
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.xterm-container {
+  width: 100%;
+  height: 100%;
+}
+
+.xterm-container .xterm {
+  height: 100%;
+  padding: 4px;
+}
