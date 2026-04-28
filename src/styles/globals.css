@@ -22,3 +22,16 @@ body {
   height: 100%;
   padding: 4px;
 }
+
+/* xterm.js styles */
+@import '@xterm/xterm/css/xterm.css';
+
+/* Terminal tabs override */
+.terminal-tabs .ant-tabs-nav { margin: 0 !important; }
+.terminal-tabs .ant-tabs-tab { padding: 2px 8px !important; font-size: 12px !important; }
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+.dark ::-webkit-scrollbar-thumb { background: #4a4a4a; }

@@ -1,6 +1,7 @@
 mod commands;
 mod db;
 mod models;
+mod tray;
 
 use db::connection::DbState;
 use db::migrations;
@@ -40,6 +41,21 @@ pub fn run() {
             }
 
             app.manage(db_state);
+
+            // Setup system tray
+            tray::setup_tray(app)?;
+
+            // Handle window close: minimize to tray instead of quitting
+            if let Some(window) = app.get_webview_window("main") {
+                let win = window.clone();
+                window.on_window_event(move |event| {
+                    if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                        let _ = win.hide();
+                    }
+                });
+            }
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
