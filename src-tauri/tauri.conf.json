@@ -23,7 +23,8 @@
       }
     ],
     "trayIcon": {
-      "iconPath": "icons/icon.png"
+      "iconPath": "icons/icon.png",
+      "id": "main-tray"
     },
     "security": {
       "csp": null
