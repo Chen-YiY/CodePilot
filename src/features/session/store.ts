@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { invoke } from '@tauri-apps/api/core';
+import { message } from 'antd';
 
 export interface Session {
   id: string;
@@ -21,6 +22,7 @@ interface SessionState {
   createSession: (title: string, projectPath?: string, cliArgs?: string, shell?: string) => Promise<Session>;
   updateSession: (id: string, updates: Partial<Pick<Session, 'title' | 'color' | 'is_favorite' | 'cli_args' | 'shell'>>) => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
+  reorderSessions: (activeId: string, overId: string) => void;
 }
 
 export const useSessionStore = create<SessionState>((set, get) => ({
@@ -34,20 +36,49 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   },
 
   createSession: async (title, projectPath, cliArgs, shell) => {
-    const session = await invoke<Session>('session_create', {
-      input: { title, project_path: projectPath || null, cli_args: cliArgs || null, shell: shell || null },
-    });
-    set((s) => ({ sessions: [session, ...s.sessions] }));
-    return session;
+    try {
+      const session = await invoke<Session>('session_create', {
+        input: { title, project_path: projectPath || null, cli_args: cliArgs || null, shell: shell || null },
+      });
+      set((s) => ({ sessions: [session, ...s.sessions] }));
+      message.success('会话已创建');
+      return session;
+    } catch (e) {
+      message.error('创建会话失败');
+      throw e;
+    }
   },
 
   updateSession: async (id, updates) => {
-    await invoke('session_update', { id, input: updates });
-    await get().fetchSessions();
+    try {
+      await invoke('session_update', { id, input: updates });
+      await get().fetchSessions();
+    } catch (e) {
+      message.error('更新会话失败');
+      throw e;
+    }
   },
 
   deleteSession: async (id) => {
-    await invoke('session_delete', { id });
-    set((s) => ({ sessions: s.sessions.filter((sess) => sess.id !== id) }));
+    try {
+      await invoke('session_delete', { id });
+      set((s) => ({ sessions: s.sessions.filter((sess) => sess.id !== id) }));
+      message.success('会话已删除');
+    } catch (e) {
+      message.error('删除会话失败');
+      throw e;
+    }
+  },
+
+  reorderSessions: (activeId, overId) => {
+    set((s) => {
+      const oldIndex = s.sessions.findIndex((sess) => sess.id === activeId);
+      const newIndex = s.sessions.findIndex((sess) => sess.id === overId);
+      if (oldIndex === -1 || newIndex === -1) return s;
+      const next = [...s.sessions];
+      const [moved] = next.splice(oldIndex, 1);
+      next.splice(newIndex, 0, moved);
+      return { sessions: next };
+    });
   },
 }));

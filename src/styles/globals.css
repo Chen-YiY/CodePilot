@@ -1,17 +1,108 @@
 @import "tailwindcss";
 
-/* Ant Design + xterm.js global overrides */
+/* ═══════════════════════════════════════════════
+   CodePilot Design Token System
+   Three-layer: Primitive → Semantic → Component
+   ═══════════════════════════════════════════════ */
+
+:root {
+  /* ── Primitive Tokens (raw values) ── */
+  --cp-blue-500: #3b82f6;
+  --cp-blue-600: #2563eb;
+  --cp-gray-50: #f9fafb;
+  --cp-gray-100: #f3f4f6;
+  --cp-gray-200: #e5e7eb;
+  --cp-gray-300: #d1d5db;
+  --cp-gray-500: #6b7280;
+  --cp-gray-700: #374151;
+  --cp-gray-800: #1f2937;
+  --cp-gray-900: #111827;
+  --cp-green-500: #22c55e;
+  --cp-red-500: #ef4444;
+  --cp-yellow-400: #facc15;
+
+  /* ── Semantic Tokens ── */
+  --cp-bg-primary: white;
+  --cp-bg-secondary: var(--cp-gray-50);
+  --cp-bg-surface: white;
+  --cp-bg-sidebar: white;
+
+  --cp-text-primary: var(--cp-gray-900);
+  --cp-text-secondary: var(--cp-gray-500);
+  --cp-text-muted: var(--cp-gray-300);
+
+  --cp-border-default: var(--cp-gray-200);
+  --cp-border-hover: var(--cp-gray-300);
+
+  --cp-accent: var(--cp-blue-500);
+  --cp-accent-hover: var(--cp-blue-600);
+  --cp-success: var(--cp-green-500);
+  --cp-danger: var(--cp-red-500);
+
+  /* ── Spacing (8px grid) ── */
+  --cp-sp-1: 4px;
+  --cp-sp-2: 8px;
+  --cp-sp-3: 12px;
+  --cp-sp-4: 16px;
+  --cp-sp-6: 24px;
+  --cp-sp-8: 32px;
+
+  /* ── Elevation (shadow levels) ── */
+  --cp-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --cp-shadow-2: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --cp-shadow-3: 0 8px 16px rgba(0, 0, 0, 0.12);
+
+  /* ── Radius ── */
+  --cp-radius-sm: 4px;
+  --cp-radius-md: 6px;
+  --cp-radius-lg: 8px;
+
+  /* ── Typography ── */
+  --cp-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --cp-font-mono: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+  --cp-fs-xs: 12px;
+  --cp-fs-sm: 13px;
+  --cp-fs-base: 14px;
+  --cp-fs-lg: 16px;
+}
+
+/* ── Dark Mode Override ── */
+.dark {
+  --cp-bg-primary: var(--cp-gray-900);
+  --cp-bg-secondary: var(--cp-gray-800);
+  --cp-bg-surface: var(--cp-gray-800);
+  --cp-bg-sidebar: var(--cp-gray-900);
+
+  --cp-text-primary: #e5e7eb;
+  --cp-text-secondary: #9ca3af;
+  --cp-text-muted: #4b5563;
+
+  --cp-border-default: #374151;
+  --cp-border-hover: #4b5563;
+}
+
+/* ═══════════════════════════════════════════════
+   Base Styles
+   ═══════════════════════════════════════════════ */
+
 body {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--cp-font-sans);
+  font-size: var(--cp-fs-base);
+  color: var(--cp-text-primary);
+  background: var(--cp-bg-primary);
 }
 
 .no-select {
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* ═══════════════════════════════════════════════
+   xterm.js Container
+   ═══════════════════════════════════════════════ */
 
 .xterm-container {
   width: 100%;
@@ -26,12 +117,24 @@ body {
 /* xterm.js styles */
 @import '@xterm/xterm/css/xterm.css';
 
-/* Terminal tabs override */
-.terminal-tabs .ant-tabs-nav { margin: 0 !important; }
-.terminal-tabs .ant-tabs-tab { padding: 2px 8px !important; font-size: 12px !important; }
+/* ═══════════════════════════════════════════════
+   Component Overrides
+   ═══════════════════════════════════════════════ */
 
-/* Scrollbar styling */
+/* Terminal tabs */
+.terminal-tabs .ant-tabs-nav { margin: 0 !important; }
+.terminal-tabs .ant-tabs-tab { padding: 2px 8px !important; font-size: var(--cp-fs-xs) !important; }
+
+/* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
 .dark ::-webkit-scrollbar-thumb { background: #4a4a4a; }
+
+/* Sidebar resize handle active state */
+.sider-resize-handle:hover {
+  background: rgba(59, 130, 246, 0.3);
+}
+.sider-resize-handle:active {
+  background: rgba(59, 130, 246, 0.5);
+}

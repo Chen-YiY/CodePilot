@@ -5,6 +5,7 @@ interface AppState {
   sidebarCollapsed: boolean;
   setActiveSession: (id: string | null) => void;
   toggleSidebar: () => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -12,4 +13,5 @@ export const useAppStore = create<AppState>((set) => ({
   sidebarCollapsed: false,
   setActiveSession: (id) => set({ activeSessionId: id }),
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+  setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
 }));

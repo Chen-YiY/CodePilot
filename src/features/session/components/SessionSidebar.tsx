@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Input, Typography, Collapse, Empty } from 'antd';
-import { SearchOutlined, StarFilled } from '@ant-design/icons';
+import { Input, Typography, Collapse, Empty, Spin } from 'antd';
+import { SearchOutlined, StarFilled, LoadingOutlined } from '@ant-design/icons';
 import { useSessionStore, type Session } from '../store';
 import { useAppStore } from '../../../stores/appStore';
 import { SessionCard } from './SessionCard';
@@ -8,7 +8,7 @@ import { NewSessionDialog } from './NewSessionDialog';
 import { SnippetList } from '../../snippet/components/SnippetList';
 
 export function SessionSidebar() {
-  const { sessions, fetchSessions, createSession, updateSession, deleteSession } = useSessionStore();
+  const { sessions, loading, fetchSessions, createSession, updateSession, deleteSession } = useSessionStore();
   const { activeSessionId, setActiveSession } = useAppStore();
   const [search, setSearch] = useState('');
   const [newDialogOpen, setNewDialogOpen] = useState(false);
@@ -38,6 +38,12 @@ export function SessionSidebar() {
       <div className="p-2">
         <Input placeholder="搜索会话..." prefix={<SearchOutlined />} value={search} onChange={(e) => setSearch(e.target.value)} size="small" allowClear />
       </div>
+      {loading ? (
+        <div className="flex items-center justify-center py-8">
+          <Spin indicator={<LoadingOutlined style={{ fontSize: 18 }} spin />} />
+        </div>
+      ) : (
+      <>
       {favorites.length > 0 && (
         <div className="mb-2">
           <div className="flex items-center gap-1 px-3 py-1 text-xs text-gray-500 font-medium">
@@ -65,6 +71,8 @@ export function SessionSidebar() {
       ))}
       {filtered.length === 0 && (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={<Typography.Text type="secondary" className="!text-xs">{search ? '无匹配会话' : '暂无会话'}</Typography.Text>} />
+      )}
+      </>
       )}
       {/* Snippets section */}
       <div className="border-t border-gray-200 dark:border-gray-700 mt-2">

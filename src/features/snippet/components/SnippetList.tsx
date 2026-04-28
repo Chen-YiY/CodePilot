@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Typography, Button, Popconfirm, Input, Modal } from 'antd';
-import { PlusOutlined, DeleteOutlined, SendOutlined } from '@ant-design/icons';
+import { Typography, Button, Popconfirm, Input, Modal, Spin } from 'antd';
+import { PlusOutlined, DeleteOutlined, SendOutlined, LoadingOutlined } from '@ant-design/icons';
 import { useSnippetStore } from '../store';
 import { useTerminalStore } from '../../terminal/store';
 import { useAppStore } from '../../../stores/appStore';
 
 export function SnippetList() {
-  const { snippets, fetchSnippets, createSnippet, deleteSnippet } = useSnippetStore();
+  const { snippets, loading, fetchSnippets, createSnippet, deleteSnippet } = useSnippetStore();
   const [editModal, setEditModal] = useState<{ open: boolean; title: string; content: string }>({ open: false, title: '', content: '' });
 
   useEffect(() => { fetchSnippets(); }, [fetchSnippets]);
@@ -25,6 +25,12 @@ export function SnippetList() {
         <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => setEditModal({ open: true, title: '', content: '' })} />
       </div>
       <div className="flex flex-col">
+        {loading ? (
+          <div className="flex items-center justify-center py-4">
+            <Spin indicator={<LoadingOutlined style={{ fontSize: 16 }} spin />} />
+          </div>
+        ) : (
+        <>
         {snippets.length === 0 && (
           <div className="px-3 py-2 text-gray-400 text-xs text-center">暂无片段</div>
         )}
@@ -42,6 +48,8 @@ export function SnippetList() {
             </div>
           </div>
         ))}
+        </>
+        )}
       </div>
       <Modal
         title="新建片段"
