@@ -10,16 +10,21 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "withGlobalTauri": false,
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "CodePilot",
         "width": 1200,
         "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
         "resizable": true,
         "fullscreen": false
       }
     ],
+    "trayIcon": {
+      "iconPath": "icons/icon.png"
+    },
     "security": {
       "csp": null
     }
