@@ -7,21 +7,31 @@ interface PtyHandle {
 }
 
 interface TerminalState {
-  terminals: Map<string, PtyHandle>;
+  terminals: Record<string, PtyHandle>;
   registerTerminal: (sessionId: string, pty: PtyHandle) => void;
   unregisterTerminal: (sessionId: string) => void;
   getTerminal: (sessionId: string) => PtyHandle | undefined;
 }
 
 export const useTerminalStore = create<TerminalState>((set, get) => ({
-  terminals: new Map(),
+  terminals: {},
   registerTerminal: (sessionId, pty) => {
-    set((state) => { const next = new Map(state.terminals); next.set(sessionId, pty); return { terminals: next }; });
+    set((state) => ({ terminals: { ...state.terminals, [sessionId]: pty } }));
   },
   unregisterTerminal: (sessionId) => {
-    const pty = get().terminals.get(sessionId);
-    if (pty) { try { pty.kill(); } catch { /* already dead */ } }
-    set((state) => { const next = new Map(state.terminals); next.delete(sessionId); return { terminals: next }; });
+    const pty = get().terminals[sessionId];
+    if (pty) {
+      try {
+        pty.kill();
+      } catch {
+        /* already dead */
+      }
+    }
+    set((state) => {
+      const rest = { ...state.terminals };
+      delete rest[sessionId];
+      return { terminals: rest };
+    });
   },
-  getTerminal: (sessionId) => get().terminals.get(sessionId),
+  getTerminal: (sessionId) => get().terminals[sessionId],
 }));

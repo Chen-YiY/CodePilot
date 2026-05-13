@@ -1,8 +1,4 @@
-import {
-  FolderOutlined,
-  CodeOutlined,
-  LinkOutlined,
-} from '@ant-design/icons';
+import { FolderOutlined, CodeOutlined, LinkOutlined } from '@ant-design/icons';
 import { useAppStore } from '../../../stores/appStore';
 import { useSessionStore } from '../../session/store';
 import { useTerminalStore } from '../store';
@@ -15,7 +11,7 @@ export function TerminalStatusBar() {
 
   if (!active) return <span>无活动会话</span>;
 
-  const isConnected = terminals.has(active.id);
+  const isConnected = active.id in terminals;
 
   return (
     <>

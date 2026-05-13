@@ -11,6 +11,7 @@ export interface Session {
   cli_args: string | null;
   shell: string | null;
   pty_id: string | null;
+  terminal_buffer: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -19,8 +20,21 @@ interface SessionState {
   sessions: Session[];
   loading: boolean;
   fetchSessions: () => Promise<void>;
-  createSession: (title: string, projectPath?: string, cliArgs?: string, shell?: string) => Promise<Session>;
-  updateSession: (id: string, updates: Partial<Pick<Session, 'title' | 'color' | 'is_favorite' | 'cli_args' | 'shell'>>) => Promise<void>;
+  createSession: (
+    title: string,
+    projectPath?: string,
+    cliArgs?: string,
+    shell?: string,
+  ) => Promise<Session>;
+  updateSession: (
+    id: string,
+    updates: Partial<
+      Pick<
+        Session,
+        'title' | 'color' | 'is_favorite' | 'cli_args' | 'shell' | 'pty_id' | 'terminal_buffer'
+      >
+    >,
+  ) => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
   reorderSessions: (activeId: string, overId: string) => void;
 }
@@ -38,7 +52,12 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   createSession: async (title, projectPath, cliArgs, shell) => {
     try {
       const session = await invoke<Session>('session_create', {
-        input: { title, project_path: projectPath || null, cli_args: cliArgs || null, shell: shell || null },
+        input: {
+          title,
+          project_path: projectPath || null,
+          cli_args: cliArgs || null,
+          shell: shell || null,
+        },
       });
       set((s) => ({ sessions: [session, ...s.sessions] }));
       message.success('会话已创建');

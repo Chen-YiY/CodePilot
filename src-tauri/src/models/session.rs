@@ -10,6 +10,7 @@ pub struct Session {
     pub cli_args: Option<String>,
     pub shell: Option<String>,
     pub pty_id: Option<String>,
+    pub terminal_buffer: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -31,4 +32,5 @@ pub struct UpdateSessionInput {
     pub cli_args: Option<String>,
     pub shell: Option<String>,
     pub pty_id: Option<String>,
+    pub terminal_buffer: Option<String>,
 }

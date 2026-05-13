@@ -36,14 +36,17 @@ export function AppLayout({
   const startX = useRef(0);
   const startWidth = useRef(0);
 
-  const onMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    dragging.current = true;
-    startX.current = e.clientX;
-    startWidth.current = width;
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-  }, [width]);
+  const onMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      dragging.current = true;
+      startX.current = e.clientX;
+      startWidth.current = width;
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    },
+    [width],
+  );
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
@@ -73,11 +76,11 @@ export function AppLayout({
         collapsedWidth={0}
         collapsed={collapsed}
         trigger={null}
-        className="!bg-white dark:!bg-gray-900 border-r border-gray-200 dark:border-gray-700 relative"
+        className="!bg-[var(--cp-bg-sidebar)] border-r border-[var(--cp-border-default)] relative"
         theme="light"
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--cp-border-default)]">
             <Typography.Title level={4} className="!mb-0">
               CodePilot
             </Typography.Title>
@@ -85,12 +88,15 @@ export function AppLayout({
               <Button type="text" size="small" icon={<PlusOutlined />} onClick={onNewSession} />
             </Tooltip>
           </div>
-          <div className="flex-1 overflow-y-auto">
-            {sidebarContent}
-          </div>
-          <div className="px-4 py-2 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
+          <div className="flex-1 overflow-y-auto">{sidebarContent}</div>
+          <div className="px-4 py-2 border-t border-[var(--cp-border-default)] flex items-center justify-between">
             <Tooltip title="Settings">
-              <Button type="text" size="small" icon={<SettingOutlined />} onClick={onOpenSettings} />
+              <Button
+                type="text"
+                size="small"
+                icon={<SettingOutlined />}
+                onClick={onOpenSettings}
+              />
             </Tooltip>
             <Typography.Text type="secondary" className="text-xs">
               v0.1.0
@@ -106,7 +112,7 @@ export function AppLayout({
         )}
       </Sider>
       <Layout>
-        <Header className="!bg-white dark:!bg-gray-800 !px-2 !h-10 !leading-10 border-b border-gray-200 dark:border-gray-700 flex items-center">
+        <Header className="!bg-[var(--cp-bg-surface)] !px-2 !h-10 !leading-10 border-b border-[var(--cp-border-default)] flex items-center">
           <Button
             type="text"
             size="small"
@@ -114,11 +120,11 @@ export function AppLayout({
             onClick={toggle}
           />
         </Header>
-        <Content className="relative overflow-hidden">
+        <Content style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {mainContent}
         </Content>
         {statusBarContent && (
-          <div className="h-6 px-3 flex items-center text-xs bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 text-gray-500">
+          <div className="h-6 px-3 flex items-center text-xs bg-[var(--cp-bg-secondary)] border-t border-[var(--cp-border-default)] text-[var(--cp-text-secondary)]">
             {statusBarContent}
           </div>
         )}

@@ -35,6 +35,13 @@ pub fn run_migrations(conn: &Connection) -> rusqlite::Result<()> {
         CREATE INDEX IF NOT EXISTS idx_snippets_category ON snippets(category);
         "
     )?;
+
+    // 迁移：为 sessions 表新增 terminal_buffer 列
+    let has_buffer: bool = conn.prepare("SELECT terminal_buffer FROM sessions LIMIT 0")
+        .is_ok();
+    if !has_buffer {
+        conn.execute_batch("ALTER TABLE sessions ADD COLUMN terminal_buffer TEXT;")?;
+    }
     Ok(())
 }
 

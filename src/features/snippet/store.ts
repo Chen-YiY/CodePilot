@@ -16,7 +16,10 @@ interface SnippetState {
   loading: boolean;
   fetchSnippets: () => Promise<void>;
   createSnippet: (title: string, content: string, category?: string) => Promise<Snippet>;
-  updateSnippet: (id: string, updates: Partial<Pick<Snippet, 'title' | 'content' | 'category'>>) => Promise<void>;
+  updateSnippet: (
+    id: string,
+    updates: Partial<Pick<Snippet, 'title' | 'content' | 'category'>>,
+  ) => Promise<void>;
   deleteSnippet: (id: string) => Promise<void>;
 }
 
@@ -32,7 +35,9 @@ export const useSnippetStore = create<SnippetState>((set, get) => ({
 
   createSnippet: async (title, content, category) => {
     try {
-      const snippet = await invoke<Snippet>('snippet_create', { input: { title, content, category: category || null } });
+      const snippet = await invoke<Snippet>('snippet_create', {
+        input: { title, content, category: category || null },
+      });
       set((s) => ({ snippets: [snippet, ...s.snippets] }));
       message.success('片段已创建');
       return snippet;

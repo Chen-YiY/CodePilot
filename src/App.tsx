@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { Drawer, Typography, Select, Input } from 'antd';
 import { AppLayout } from './components/AppLayout';
 import { StatusBar } from './components/StatusBar';
 import { SessionSidebar } from './features/session/components/SessionSidebar';
@@ -6,6 +7,8 @@ import { TerminalTabs } from './features/terminal/components/TerminalTabs';
 import { TerminalPane } from './features/terminal/components/TerminalPane';
 import { TerminalStatusBar } from './features/terminal/components/TerminalStatusBar';
 import { NewSessionDialog } from './features/session/components/NewSessionDialog';
+import { ThemeSwitcher } from './features/settings/components/ThemeSwitcher';
+import { DataManager } from './features/settings/components/DataManager';
 import { useSettingsStore } from './features/settings/store';
 import { useAppStore } from './stores/appStore';
 import { useSessionStore } from './features/session/store';
@@ -13,15 +16,25 @@ import { useTerminalStore } from './features/terminal/store';
 
 function App() {
   const loadSettings = useSettingsStore((s) => s.loadSettings);
+  const closeBehavior = useSettingsStore((s) => s.closeBehavior);
+  const defaultShell = useSettingsStore((s) => s.defaultShell);
+  const setCloseBehavior = useSettingsStore((s) => s.setCloseBehavior);
+  const setDefaultShell = useSettingsStore((s) => s.setDefaultShell);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const activeSessionId = useAppStore((s) => s.activeSessionId);
 
-  useEffect(() => { loadSettings(); }, [loadSettings]);
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
 
-  const handleCreate = useCallback(async (title: string, projectPath?: string, cliArgs?: string) => {
-    const session = await useSessionStore.getState().createSession(title, projectPath, cliArgs);
-    useAppStore.getState().setActiveSession(session.id);
-  }, []);
+  const handleCreate = useCallback(
+    async (title: string, projectPath?: string, cliArgs?: string) => {
+      const session = await useSessionStore.getState().createSession(title, projectPath, cliArgs);
+      useAppStore.getState().openTab(session.id);
+    },
+    [],
+  );
 
   // Global keyboard shortcuts
   useEffect(() => {
@@ -46,8 +59,7 @@ function App() {
         const activeId = useAppStore.getState().activeSessionId;
         if (activeId) {
           useTerminalStore.getState().unregisterTerminal(activeId);
-          useSessionStore.getState().deleteSession(activeId);
-          useAppStore.getState().setActiveSession(null);
+          useAppStore.getState().closeTab(activeId);
         }
       }
     };
@@ -61,15 +73,67 @@ function App() {
       <AppLayout
         sidebarContent={<SessionSidebar />}
         mainContent={
-          <div className="flex flex-col h-full">
-            <TerminalTabs onNewSession={() => setNewDialogOpen(true)} />
-            <div className="flex-1 overflow-hidden"><TerminalPane /></div>
+          <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+            <TerminalTabs />
+            <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+              <TerminalPane />
+            </div>
           </div>
         }
         statusBarContent={activeSessionId ? <TerminalStatusBar /> : <StatusBar />}
         onNewSession={() => setNewDialogOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
-      <NewSessionDialog open={newDialogOpen} onClose={() => setNewDialogOpen(false)} onCreate={handleCreate} />
+      <NewSessionDialog
+        open={newDialogOpen}
+        onClose={() => setNewDialogOpen(false)}
+        onCreate={handleCreate}
+      />
+      <Drawer
+        title={<Typography.Text strong>设置</Typography.Text>}
+        placement="right"
+        width={320}
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      >
+        <div className="flex flex-col gap-6">
+          <div>
+            <Typography.Text type="secondary" className="text-xs block mb-2">
+              外观主题
+            </Typography.Text>
+            <ThemeSwitcher />
+          </div>
+          <div>
+            <Typography.Text type="secondary" className="text-xs block mb-2">
+              关闭行为
+            </Typography.Text>
+            <Select
+              value={closeBehavior}
+              onChange={setCloseBehavior}
+              options={[
+                { value: 'minimize_to_tray', label: '最小化到托盘' },
+                { value: 'exit', label: '退出应用' },
+                { value: 'ask', label: '每次询问' },
+              ]}
+              className="w-full"
+              size="small"
+            />
+          </div>
+          <div>
+            <Typography.Text type="secondary" className="text-xs block mb-2">
+              默认 Shell
+            </Typography.Text>
+            <Input
+              value={defaultShell}
+              onChange={(e) => setDefaultShell(e.target.value)}
+              placeholder="powershell.exe"
+              size="small"
+              allowClear
+            />
+          </div>
+          <DataManager />
+        </div>
+      </Drawer>
     </>
   );
 }

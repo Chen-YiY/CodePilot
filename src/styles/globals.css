@@ -66,19 +66,19 @@
   --cp-fs-lg: 16px;
 }
 
-/* ── Dark Mode Override ── */
+/* ── Dark Mode Override (pure neutral gray, no blue tint) ── */
 .dark {
-  --cp-bg-primary: var(--cp-gray-900);
-  --cp-bg-secondary: var(--cp-gray-800);
-  --cp-bg-surface: var(--cp-gray-800);
-  --cp-bg-sidebar: var(--cp-gray-900);
+  --cp-bg-primary: #1a1a1a;
+  --cp-bg-secondary: #141414;
+  --cp-bg-surface: #242424;
+  --cp-bg-sidebar: #141414;
 
-  --cp-text-primary: #e5e7eb;
-  --cp-text-secondary: #9ca3af;
-  --cp-text-muted: #4b5563;
+  --cp-text-primary: #e0e0e0;
+  --cp-text-secondary: #999999;
+  --cp-text-muted: #555555;
 
-  --cp-border-default: #374151;
-  --cp-border-hover: #4b5563;
+  --cp-border-default: #333333;
+  --cp-border-hover: #444444;
 }
 
 /* ═══════════════════════════════════════════════
