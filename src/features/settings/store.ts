@@ -7,9 +7,13 @@ interface SettingsState {
   theme: ThemeMode;
   closeBehavior: 'minimize_to_tray' | 'exit' | 'ask';
   defaultShell: string;
+  terminalFont: string;
+  terminalFontSize: number;
   setTheme: (theme: ThemeMode) => Promise<void>;
   setCloseBehavior: (behavior: 'minimize_to_tray' | 'exit' | 'ask') => Promise<void>;
   setDefaultShell: (shell: string) => Promise<void>;
+  setTerminalFont: (font: string) => Promise<void>;
+  setTerminalFontSize: (size: number) => Promise<void>;
   loadSettings: () => Promise<void>;
 }
 
@@ -26,6 +30,8 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   theme: 'system',
   closeBehavior: 'minimize_to_tray',
   defaultShell: '',
+  terminalFont: 'Cascadia Code',
+  terminalFontSize: 14,
 
   setTheme: async (theme: ThemeMode) => {
     applyTheme(theme);
@@ -43,14 +49,26 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     set({ defaultShell: shell });
   },
 
+  setTerminalFont: async (font: string) => {
+    await invoke('config_set', { key: 'terminal_font', value: font });
+    set({ terminalFont: font });
+  },
+
+  setTerminalFontSize: async (size: number) => {
+    await invoke('config_set', { key: 'terminal_font_size', value: String(size) });
+    set({ terminalFontSize: size });
+  },
+
   loadSettings: async () => {
     const allSettings = await invoke<Record<string, string>>('config_get_all');
     const theme = (allSettings.theme as ThemeMode) || 'system';
     const closeBehavior =
       (allSettings.close_behavior as SettingsState['closeBehavior']) || 'minimize_to_tray';
     const defaultShell = allSettings.default_shell || '';
+    const terminalFont = allSettings.terminal_font || 'Cascadia Code';
+    const terminalFontSize = parseInt(allSettings.terminal_font_size, 10) || 14;
     applyTheme(theme);
-    set({ theme, closeBehavior, defaultShell });
+    set({ theme, closeBehavior, defaultShell, terminalFont, terminalFontSize });
   },
 }));
 
