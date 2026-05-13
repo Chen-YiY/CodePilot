@@ -5,6 +5,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { SerializeAddon } from '@xterm/addon-serialize';
 import { useTerminalTheme } from './useTerminalTheme';
+import { useSettingsStore } from '../../settings/store';
 import { TERMINAL_CONFIG } from '../config';
 
 interface TerminalInstanceResult {
@@ -29,6 +30,8 @@ export function useTerminalInstance(
   const fitAddonRef = useRef<FitAddon | null>(null);
   const serializeAddonRef = useRef<SerializeAddon | null>(null);
   const terminalTheme = useTerminalTheme();
+  const terminalFont = useSettingsStore((s) => s.terminalFont);
+  const terminalFontSize = useSettingsStore((s) => s.terminalFontSize);
 
   // 创建 terminal 实例
   useEffect(() => {
@@ -42,6 +45,8 @@ export function useTerminalInstance(
     const term = new Terminal({
       ...TERMINAL_CONFIG,
       theme: terminalTheme,
+      fontFamily: terminalFont,
+      fontSize: terminalFontSize,
     });
     const fitAddon = new FitAddon();
     const serializeAddon = new SerializeAddon();
@@ -72,7 +77,7 @@ export function useTerminalInstance(
         /* 忽略 */
       }
     };
-  }, [activeSessionId, containerRef, terminalTheme]);
+  }, [activeSessionId, containerRef, terminalTheme, terminalFont, terminalFontSize]);
 
   // 主题变更时同步更新（不重建 terminal）
   useEffect(() => {
@@ -80,6 +85,19 @@ export function useTerminalInstance(
       termRef.current.options.theme = terminalTheme;
     }
   }, [terminalTheme]);
+
+  // 字体变更时同步更新（不重建 terminal）
+  useEffect(() => {
+    if (termRef.current) {
+      termRef.current.options.fontFamily = terminalFont;
+    }
+  }, [terminalFont]);
+
+  useEffect(() => {
+    if (termRef.current) {
+      termRef.current.options.fontSize = terminalFontSize;
+    }
+  }, [terminalFontSize]);
 
   return { termRef, fitAddonRef, serializeAddonRef };
 }
