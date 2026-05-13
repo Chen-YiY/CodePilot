@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Drawer, Typography, Select, Input } from 'antd';
+import { Drawer, Typography, Select, Input, Slider, InputNumber } from 'antd';
 import { AppLayout } from './components/AppLayout';
 import { StatusBar } from './components/StatusBar';
 import { SessionSidebar } from './features/session/components/SessionSidebar';
@@ -13,6 +13,7 @@ import { useSettingsStore } from './features/settings/store';
 import { useAppStore } from './stores/appStore';
 import { useSessionStore } from './features/session/store';
 import { useTerminalStore } from './features/terminal/store';
+import { MONOSPACE_FONTS } from './features/terminal/config';
 
 function App() {
   const loadSettings = useSettingsStore((s) => s.loadSettings);
@@ -20,6 +21,10 @@ function App() {
   const defaultShell = useSettingsStore((s) => s.defaultShell);
   const setCloseBehavior = useSettingsStore((s) => s.setCloseBehavior);
   const setDefaultShell = useSettingsStore((s) => s.setDefaultShell);
+  const terminalFont = useSettingsStore((s) => s.terminalFont);
+  const terminalFontSize = useSettingsStore((s) => s.terminalFontSize);
+  const setTerminalFont = useSettingsStore((s) => s.setTerminalFont);
+  const setTerminalFontSize = useSettingsStore((s) => s.setTerminalFontSize);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const activeSessionId = useAppStore((s) => s.activeSessionId);
@@ -130,6 +135,46 @@ function App() {
               size="small"
               allowClear
             />
+          </div>
+          <div>
+            <Typography.Text type="secondary" className="text-xs block mb-2">
+              终端字体
+            </Typography.Text>
+            <Select
+              value={terminalFont}
+              onChange={setTerminalFont}
+              options={MONOSPACE_FONTS.map((f) => ({
+                value: f,
+                label: f,
+              }))}
+              className="w-full"
+              size="small"
+              optionLabelProp="label"
+              popupMatchSelectWidth={false}
+            />
+          </div>
+          <div>
+            <Typography.Text type="secondary" className="text-xs block mb-2">
+              终端字号
+            </Typography.Text>
+            <div className="flex items-center gap-3">
+              <Slider
+                min={10}
+                max={24}
+                step={1}
+                value={terminalFontSize}
+                onChange={setTerminalFontSize}
+                className="flex-1"
+              />
+              <InputNumber
+                min={10}
+                max={24}
+                value={terminalFontSize}
+                onChange={(v) => v !== null && setTerminalFontSize(v)}
+                size="small"
+                className="!w-16"
+              />
+            </div>
           </div>
           <DataManager />
         </div>
