@@ -8,3 +8,17 @@ export const TERMINAL_CONFIG: ITerminalOptions = {
   scrollback: 10000,
   convertEol: true,
 };
+
+/** 预置等宽字体列表 */
+export const MONOSPACE_FONTS = [
+  'Cascadia Code',
+  'Fira Code',
+  'JetBrains Mono',
+  'Source Code Pro',
+  'Consolas',
+  'Monaco',
+  'Menlo',
+  'Ubuntu Mono',
+  'DejaVu Sans Mono',
+  'Liberation Mono',
+];
