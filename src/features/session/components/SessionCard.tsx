@@ -41,16 +41,24 @@ function buildMarkdown(session: Session): string {
   return lines.join('\n');
 }
 
+function escapeHtml(str: string): string {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function buildHtml(session: Session): string {
   const buffer = session.terminal_buffer
-    ? `<h2>终端输出</h2><pre>${session.terminal_buffer.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`
+    ? `<h2>终端输出</h2><pre>${escapeHtml(session.terminal_buffer)}</pre>`
     : '';
+  const title = escapeHtml(session.title);
+  const projectPath = session.project_path ? escapeHtml(session.project_path) : null;
+  const createdAt = escapeHtml(session.created_at);
+  const updatedAt = escapeHtml(session.updated_at);
   return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>${session.title}</title>
+<html><head><meta charset="utf-8"><title>${title}</title>
 <style>body{font-family:system-ui;max-width:800px;margin:40px auto;padding:0 20px;color:#333}pre{background:#f5f5f5;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px}meta{color:#888;font-size:13px}</style>
 </head><body>
-<h1>${session.title}</h1>
-<p class="meta">${session.project_path ? `项目: ${session.project_path}<br>` : ''}创建: ${session.created_at} | 更新: ${session.updated_at}</p>
+<h1>${title}</h1>
+<p class="meta">${projectPath ? `项目: ${projectPath}<br>` : ''}创建: ${createdAt} | 更新: ${updatedAt}</p>
 ${buffer}
 </body></html>`;
 }

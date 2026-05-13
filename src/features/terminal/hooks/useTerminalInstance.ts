@@ -77,7 +77,8 @@ export function useTerminalInstance(
         /* 忽略 */
       }
     };
-  }, [activeSessionId, containerRef, terminalTheme, terminalFont, terminalFontSize]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 字体/主题由下方 reactive effect 单独处理
+  }, [activeSessionId, containerRef]);
 
   // 主题变更时同步更新（不重建 terminal）
   useEffect(() => {
@@ -90,12 +91,14 @@ export function useTerminalInstance(
   useEffect(() => {
     if (termRef.current) {
       termRef.current.options.fontFamily = terminalFont;
+      fitAddonRef.current?.fit();
     }
   }, [terminalFont]);
 
   useEffect(() => {
     if (termRef.current) {
       termRef.current.options.fontSize = terminalFontSize;
+      fitAddonRef.current?.fit();
     }
   }, [terminalFontSize]);
 

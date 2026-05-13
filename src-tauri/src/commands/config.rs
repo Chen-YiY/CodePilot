@@ -66,7 +66,8 @@ pub fn db_get_info(db: State<DbState>) -> Result<DbInfo, String> {
 #[tauri::command]
 pub fn db_set_custom_dir(db: State<DbState>, dir: String) -> Result<(), String> {
     let new_dir = std::path::PathBuf::from(&dir);
-    // 先写入设置（迁移前的连接可用）
+    // 先执行迁移，成功后再写入设置
+    db.migrate_to(new_dir).map_err(|e| format!("迁移失败: {}", e))?;
     {
         let conn = db.conn.lock().map_err(|e| e.to_string())?;
         conn.execute(
@@ -74,8 +75,6 @@ pub fn db_set_custom_dir(db: State<DbState>, dir: String) -> Result<(), String> 
             rusqlite::params![dir],
         ).map_err(|e| e.to_string())?;
     }
-    // 执行迁移
-    db.migrate_to(new_dir).map_err(|e| format!("迁移失败: {}", e))?;
     Ok(())
 }
 
