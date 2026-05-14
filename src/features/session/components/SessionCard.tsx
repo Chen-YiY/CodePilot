@@ -7,7 +7,7 @@ import {
   CodeOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo, memo } from 'react';
 import type { Session } from '../store';
 import { useSessionStore } from '../store';
 import { formatRelativeTime } from '../utils/formatRelativeTime';
@@ -15,6 +15,7 @@ import { formatRelativeTime } from '../utils/formatRelativeTime';
 interface SessionCardProps {
   session: Session;
   isActive: boolean;
+  isOpen: boolean;
   onClick: () => void;
   onDelete: () => void;
 }
@@ -80,7 +81,7 @@ function buildJson(session: Session): string {
   );
 }
 
-export function SessionCard({ session, isActive, onClick, onDelete }: SessionCardProps) {
+export const SessionCard = memo(function SessionCard({ session, isActive, isOpen, onClick, onDelete }: SessionCardProps) {
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const updateSession = useSessionStore((s) => s.updateSession);
@@ -114,7 +115,7 @@ export function SessionCard({ session, isActive, onClick, onDelete }: SessionCar
     [session],
   );
 
-  const contextMenuItems: MenuProps['items'] = [
+  const contextMenuItems: MenuProps['items'] = useMemo(() => [
     { key: 'rename', icon: <EditOutlined />, label: '重命名', onClick: openRename },
     { type: 'divider' },
     {
@@ -137,7 +138,7 @@ export function SessionCard({ session, isActive, onClick, onDelete }: SessionCar
     },
     { type: 'divider' },
     { key: 'delete', icon: <DeleteOutlined />, label: '删除', danger: true, onClick: onDelete },
-  ];
+  ], [openRename, handleExport, onDelete]);
 
   return (
     <>
@@ -150,6 +151,9 @@ export function SessionCard({ session, isActive, onClick, onDelete }: SessionCar
           }`}
           onClick={onClick}
         >
+          <span
+            className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isOpen ? 'bg-green-500' : 'bg-green-500/40'}`}
+          />
           {session.color && (
             <span
               className="w-2.5 h-2.5 rounded-full flex-shrink-0"
@@ -187,4 +191,4 @@ export function SessionCard({ session, isActive, onClick, onDelete }: SessionCar
       </Modal>
     </>
   );
-}
+});

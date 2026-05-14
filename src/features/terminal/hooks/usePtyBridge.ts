@@ -28,6 +28,7 @@ interface PtyBridgeParams {
   fitAddonRef: RefObject<FitAddon | null>;
   containerRef: RefObject<HTMLDivElement | null>;
   onError: (msg: string) => void;
+  active: boolean;
 }
 
 /**
@@ -41,6 +42,7 @@ export function usePtyBridge({
   fitAddonRef,
   containerRef,
   onError,
+  active,
 }: PtyBridgeParams): RefObject<PtyWriteFn | null> {
   const ptyWriteRef = useRef<PtyWriteFn | null>(null);
   const registerTerminal = useTerminalStore((s) => s.registerTerminal);
@@ -201,6 +203,14 @@ export function usePtyBridge({
 
     window.addEventListener('resize', onResize);
 
+    // ResizeObserver：容器尺寸变化时同步 PTY 尺寸
+    let resizeRaf = 0;
+    const resizeObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => onResize());
+    });
+    resizeObserver.observe(el);
+
     // ---- cleanup ----
     return () => {
       disposed = true;
@@ -209,6 +219,8 @@ export function usePtyBridge({
         noDataTimeout = null;
       }
       window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(resizeRaf);
+      resizeObserver.disconnect();
       if (pty) {
         try {
           pty.kill();
@@ -235,6 +247,23 @@ export function usePtyBridge({
     registerTerminal,
     unregisterTerminal,
   ]);
+
+  // 终端变为可见时，同步 PTY 尺寸（fit 由 useTerminalInstance 负责）
+  useEffect(() => {
+    if (!active) return;
+    // 延迟一帧等 useTerminalInstance 的 fit 完成
+    const raf = requestAnimationFrame(() => {
+      const term = termRef.current;
+      if (!term) return;
+      try {
+        const handle = useTerminalStore.getState().getTerminal(sessionId);
+        if (handle) handle.resize(term.cols, term.rows);
+      } catch {
+        /* 忽略 */
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [active, termRef, sessionId]);
 
   return ptyWriteRef;
 }

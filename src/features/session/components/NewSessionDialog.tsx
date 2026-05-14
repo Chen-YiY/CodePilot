@@ -45,12 +45,14 @@ async function openFolderPicker(): Promise<string | null> {
 export function NewSessionDialog({ open, onClose, onCreate, presetPath }: NewSessionDialogProps) {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const [projectPath, setProjectPath] = useState('');
   const sessions = useSessionStore((s) => s.sessions);
 
   // 当 presetPath 变化或对话框打开时设置路径
   useEffect(() => {
-    if (open && presetPath) {
-      form.setFieldsValue({ projectPath: presetPath });
+    if (open) {
+      setProjectPath(presetPath || '');
+      form.setFieldsValue({ projectPath: presetPath || '' });
     }
   }, [open, presetPath, form]);
 
@@ -72,8 +74,9 @@ export function NewSessionDialog({ open, onClose, onCreate, presetPath }: NewSes
     const values = await form.validateFields();
     setLoading(true);
     try {
-      await onCreate(values.title, values.projectPath, values.cliArgs);
+      await onCreate(values.title, projectPath, values.cliArgs);
       form.resetFields();
+      setProjectPath('');
       onClose();
     } finally {
       setLoading(false);
@@ -83,8 +86,14 @@ export function NewSessionDialog({ open, onClose, onCreate, presetPath }: NewSes
   const handleSelectFolder = async () => {
     const folder = await openFolderPicker();
     if (folder) {
+      setProjectPath(folder);
       form.setFieldsValue({ projectPath: folder });
     }
+  };
+
+  const handleSelectHistory = (p: string) => {
+    setProjectPath(p);
+    form.setFieldsValue({ projectPath: p });
   };
 
   return (
@@ -94,6 +103,7 @@ export function NewSessionDialog({ open, onClose, onCreate, presetPath }: NewSes
       onOk={handleOk}
       onCancel={() => {
         form.resetFields();
+        setProjectPath('');
         onClose();
       }}
       confirmLoading={loading}
@@ -108,8 +118,9 @@ export function NewSessionDialog({ open, onClose, onCreate, presetPath }: NewSes
         >
           <Input placeholder="My Claude Session" autoFocus />
         </Form.Item>
-        <Form.Item name="projectPath" label="项目路径">
+        <Form.Item label="项目路径">
           <Input
+            value={projectPath}
             placeholder="点击右侧按钮选择目录..."
             readOnly
             addonAfter={
@@ -122,14 +133,17 @@ export function NewSessionDialog({ open, onClose, onCreate, presetPath }: NewSes
               />
             }
           />
+          <Form.Item name="projectPath" noStyle>
+            <input type="hidden" />
+          </Form.Item>
           {historyPaths.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {historyPaths.map((p) => (
                 <Tooltip key={p} title={p}>
                   <Tag
                     className="cursor-pointer"
-                    color={form.getFieldValue('projectPath') === p ? 'blue' : 'default'}
-                    onClick={() => form.setFieldsValue({ projectPath: p })}
+                    color={projectPath === p ? 'blue' : 'default'}
+                    onClick={() => handleSelectHistory(p)}
                   >
                     {p.split(/[/\\]/).pop()}
                   </Tag>

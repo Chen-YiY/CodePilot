@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Input, Typography, Empty, Spin, Dropdown } from 'antd';
 import {
   SearchOutlined,
@@ -22,6 +22,7 @@ export function SessionSidebar() {
   const createSession = useSessionStore((s) => s.createSession);
   const deleteSession = useSessionStore((s) => s.deleteSession);
   const activeSessionId = useAppStore((s) => s.activeSessionId);
+  const openTabIds = useAppStore((s) => s.openTabIds);
   const openTab = useAppStore((s) => s.openTab);
   const [search, setSearch] = useState('');
   const [newDialogOpen, setNewDialogOpen] = useState(false);
@@ -32,20 +33,23 @@ export function SessionSidebar() {
     fetchSessions();
   }, [fetchSessions]);
 
-  const filtered = sessions.filter(
-    (s) =>
-      !search ||
-      s.title.toLowerCase().includes(search.toLowerCase()) ||
-      (s.project_path || '').toLowerCase().includes(search.toLowerCase()),
-  );
-  const nonFavorites = filtered.filter((s) => !s.is_favorite);
-  const byProject = new Map<string, Session[]>();
-  nonFavorites.forEach((s) => {
-    const key = s.project_path || '未分类';
-    const group = byProject.get(key) || [];
-    group.push(s);
-    byProject.set(key, group);
-  });
+  const { filtered, byProject } = useMemo(() => {
+    const f = sessions.filter(
+      (s) =>
+        !search ||
+        s.title.toLowerCase().includes(search.toLowerCase()) ||
+        (s.project_path || '').toLowerCase().includes(search.toLowerCase()),
+    );
+    const nonFavorites = f.filter((s) => !s.is_favorite);
+    const grouped = new Map<string, Session[]>();
+    nonFavorites.forEach((s) => {
+      const key = s.project_path || '未分类';
+      const group = grouped.get(key) || [];
+      group.push(s);
+      grouped.set(key, group);
+    });
+    return { filtered: f, byProject: grouped };
+  }, [sessions, search]);
 
   const handleCreate = async (title: string, projectPath?: string, cliArgs?: string) => {
     const session = await createSession(title, projectPath, cliArgs);
@@ -140,6 +144,7 @@ export function SessionSidebar() {
                       key={s.id}
                       session={s}
                       isActive={s.id === activeSessionId}
+                      isOpen={openTabIds.includes(s.id)}
                       onClick={() => openTab(s.id)}
                       onDelete={() => deleteSession(s.id)}
                     />

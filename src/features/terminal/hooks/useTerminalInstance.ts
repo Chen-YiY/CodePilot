@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
@@ -18,13 +18,15 @@ interface TerminalInstanceResult {
  * 创建并管理 xterm.js Terminal 实例。
  * 负责 addon 加载、主题应用和销毁。
  *
- * @param containerRef - 终端挂载的 DOM 容器（需要已经有非零尺寸）
- * @param activeSessionId - 当前活跃会话 ID，变化时重新创建 terminal
+ * @param containerRef - 终端挂载的 DOM 容器
+ * @param sessionId - 此终端绑定的会话 ID
+ * @param active - 此终端是否当前可见
  * @returns terminal 和 addon 的 ref
  */
 export function useTerminalInstance(
   containerRef: RefObject<HTMLDivElement | null>,
-  activeSessionId: string | null,
+  sessionId: string | null,
+  active: boolean,
 ): TerminalInstanceResult {
   const termRef = useRef<Terminal | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
@@ -33,9 +35,9 @@ export function useTerminalInstance(
   const terminalFont = useSettingsStore((s) => s.terminalFont);
   const terminalFontSize = useSettingsStore((s) => s.terminalFontSize);
 
-  // 创建 terminal 实例
-  useEffect(() => {
-    if (!activeSessionId) return;
+  // 创建 terminal 实例（useLayoutEffect 保证在其他 hook 的 useEffect 之前执行）
+  useLayoutEffect(() => {
+    if (!sessionId) return;
 
     const el = containerRef.current;
     if (!el) return;
@@ -55,7 +57,11 @@ export function useTerminalInstance(
     term.loadAddon(new WebLinksAddon());
     term.loadAddon(serializeAddon);
     term.open(el);
-    fitAddon.fit();
+
+    // 仅在容器有尺寸时 fit（display:none 时跳过，等激活时再 fit）
+    if (el.offsetWidth > 0 && el.offsetHeight > 0) {
+      fitAddon.fit();
+    }
 
     if (disposed) {
       term.dispose();
@@ -78,7 +84,49 @@ export function useTerminalInstance(
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 字体/主题由下方 reactive effect 单独处理
-  }, [activeSessionId, containerRef]);
+  }, [sessionId, containerRef]);
+
+  // 终端变为可见时，等待布局稳定后触发 fit
+  useEffect(() => {
+    if (!active) return;
+    const raf = requestAnimationFrame(() => {
+      if (fitAddonRef.current && termRef.current) {
+        try {
+          fitAddonRef.current.fit();
+        } catch {
+          /* 忽略 */
+        }
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
+
+  // ResizeObserver：容器尺寸变化时自动 fit
+  useEffect(() => {
+    const el = containerRef.current;
+    const fitAddon = fitAddonRef.current;
+    if (!el || !fitAddon) return;
+
+    let raf = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (fitAddonRef.current) {
+          try {
+            fitAddonRef.current.fit();
+          } catch {
+            /* 忽略 */
+          }
+        }
+      });
+    });
+    observer.observe(el);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [containerRef]);
 
   // 主题变更时同步更新（不重建 terminal）
   useEffect(() => {

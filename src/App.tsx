@@ -15,6 +15,35 @@ import { useSessionStore } from './features/session/store';
 import { useTerminalStore } from './features/terminal/store';
 import { MONOSPACE_FONTS } from './features/terminal/config';
 
+function TerminalArea() {
+  const openTabIds = useAppStore((s) => s.openTabIds);
+  const activeSessionId = useAppStore((s) => s.activeSessionId);
+
+  if (openTabIds.length === 0) {
+    return (
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'var(--cp-text-muted)',
+        }}
+      >
+        选择或创建会话以开始
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+      {openTabIds.map((id) => (
+        <TerminalPane key={id} sessionId={id} active={id === activeSessionId} />
+      ))}
+    </div>
+  );
+}
+
 function App() {
   const loadSettings = useSettingsStore((s) => s.loadSettings);
   const closeBehavior = useSettingsStore((s) => s.closeBehavior);
@@ -80,9 +109,7 @@ function App() {
         mainContent={
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
             <TerminalTabs />
-            <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-              <TerminalPane />
-            </div>
+            <TerminalArea />
           </div>
         }
         statusBarContent={activeSessionId ? <TerminalStatusBar /> : <StatusBar />}

@@ -34,6 +34,7 @@ pub fn run() {
         .plugin(tauri_plugin_pty::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
             // 解析实际数据目录（可能已迁移到自定义路径）
             let app_data_dir = app.path().app_data_dir()

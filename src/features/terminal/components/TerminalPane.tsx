@@ -1,11 +1,14 @@
 import { useRef, useState, useCallback } from 'react';
-import { useAppStore } from '../../../stores/appStore';
 import { useTerminalInstance } from '../hooks/useTerminalInstance';
 import { usePtyBridge } from '../hooks/usePtyBridge';
 import { useTerminalClipboard } from '../hooks/useTerminalClipboard';
 
-export function TerminalPane() {
-  const activeSessionId = useAppStore((s) => s.activeSessionId);
+interface TerminalPaneProps {
+  sessionId: string;
+  active: boolean;
+}
+
+export function TerminalPane({ sessionId, active }: TerminalPaneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [debugInfo, setDebugInfo] = useState('');
 
@@ -13,44 +16,27 @@ export function TerminalPane() {
   const onError = useCallback((msg: string) => setDebugInfo(msg), []);
 
   // 1. Terminal 生命周期：创建 xterm 实例、加载 addon、应用主题
-  const { termRef, fitAddonRef } = useTerminalInstance(containerRef, activeSessionId);
+  const { termRef, fitAddonRef } = useTerminalInstance(containerRef, sessionId, active);
 
   // 2. PTY 生命周期：spawn、数据桥接、resize、Claude CLI 启动、handle 注册
   const ptyWriteRef = usePtyBridge({
-    sessionId: activeSessionId ?? '',
+    sessionId,
     termRef,
     fitAddonRef,
     containerRef,
     onError,
+    active,
   });
 
   // 3. 剪贴板处理：Ctrl+C/V、右键复制
-  useTerminalClipboard(termRef, ptyWriteRef, containerRef);
-
-  // 无活跃会话时显示占位
-  if (!activeSessionId) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100%',
-          color: 'var(--cp-text-muted)',
-        }}
-      >
-        选择或创建会话以开始
-      </div>
-    );
-  }
+  useTerminalClipboard(termRef, ptyWriteRef, containerRef, sessionId);
 
   return (
     <div
       style={{
-        flex: '1 1 0%',
-        minHeight: 0,
-        position: 'relative',
-        display: 'flex',
+        position: 'absolute',
+        inset: 0,
+        display: active ? 'flex' : 'none',
         flexDirection: 'column',
       }}
     >
